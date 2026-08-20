@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSE Margin Trading Interactive Guide | 東証信用取引 | TSE Margin Trading လမ်းညွှန်</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0f172a',
+                            blue: '#0284c7',
+                            lightBlue: '#e0f2fe',
+                            teal: '#0d9488',
+                            amber: '#d97706',
+                            rose: '#e11d48',
+                            emerald: '#059669',
+                            bg: '#f8fafc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-brand-bg text-slate-800 font-sans antialiased leading-relaxed">
+
+    <header class="sticky top-0 z-50 bg-brand-dark/95 backdrop-blur text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-lg bg-brand-blue flex items-center justify-center font-black text-xl text-white shadow-md">東</div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight" id="nav-title">TSE Margin Trading Infographic</h1>
+                    <p class="text-xs text-slate-400" id="nav-subtitle">Tokyo Stock Exchange Mechanism & Strategy</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+                <button onclick="setLanguage('en')" id="btn-en" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-200 text-white bg-brand-blue shadow">English</button>
+                <button onclick="setLanguage('jp')" id="btn-jp" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-200 text-slate-300 hover:text-white">日本語</button>
+                <button onclick="setLanguage('my')" id="btn-my" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-200 text-slate-300 hover:text-white">မြန်မာ</button>
+            </div>
+        </div>
+    </header>
+
+    <section class="bg-gradient-to-b from-brand-dark to-slate-900 text-white py-12 px-4 sm:px-6 lg:px-8 shadow-inner">
+        <div class="max-w-7xl mx-auto">
+            <div class="max-w-3xl">
+                <span class="inline-block px-3 py-1 text-xs font-bold bg-brand-blue/30 text-brand-lightBlue border border-brand-blue/50 rounded-full mb-3" id="hero-badge">Financial Market Architecture</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4" id="hero-heading">Understanding Shin'yo Torihiki (信用取引)</h2>
+                <p class="text-slate-300 text-base sm:text-lg mb-6 leading-relaxed" id="hero-desc">
+                    Margin trading on the Tokyo Stock Exchange allows investors to leverage their capital up to 3.33x by borrowing funds or shares through registered brokerages and Japan Securities Finance Co. (JSF). Explore the mechanisms, costs, and risk thresholds below.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-sm hover:border-brand-blue transition-colors">
+                    <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold" id="kpi1-label">Max Leverage Ratio</p>
+                    <p class="text-2xl sm:text-3xl font-black text-brand-blue mt-1">3.33×</p>
+                    <p class="text-xs text-slate-400 mt-1" id="kpi1-sub">Max position per deposit</p>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-sm hover:border-brand-teal transition-colors">
+                    <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold" id="kpi2-label">Initial Margin Rate</p>
+                    <p class="text-2xl sm:text-3xl font-black text-brand-teal mt-1">30%</p>
+                    <p class="text-xs text-slate-400 mt-1" id="kpi2-sub">Min cash/stock collateral</p>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-sm hover:border-brand-amber transition-colors">
+                    <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold" id="kpi3-label">Maintenance Threshold</p>
+                    <p class="text-2xl sm:text-3xl font-black text-brand-amber mt-1">20% - 25%</p>
+                    <p class="text-xs text-slate-400 mt-1" id="kpi3-sub">Margin Call (Oishō) line</p>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-sm hover:border-brand-rose transition-colors">
+                    <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold" id="kpi4-label">Min Capital Limit</p>
+                    <p class="text-2xl sm:text-3xl font-black text-brand-rose mt-1">¥300,000</p>
+                    <p class="text-xs text-slate-400 mt-1" id="kpi4-sub">Absolute regulatory base</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+
+        <section class="bg-white rounded-2xl shadow-md p-6 sm:p-8 border border-slate-100">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold text-slate-900" id="sec1-title">1. Standardized vs. General Margin Trading</h3>
+                <p class="text-slate-600 mt-2 text-sm sm:text-base" id="sec1-desc">
+                    TSE offers two main structural categories for margin transactions. Standardized trades follow uniform exchange mandates, whereas General trades allow customized terms negotiated directly with the brokerage.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-brand-blue transition">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-brand-blue"></span>
+                            <h4 class="font-bold text-slate-900 text-base" id="card-seido-title">Standardized Trade (制度信用)</h4>
+                        </div>
+                        <ul class="text-xs sm:text-sm text-slate-600 mt-2 space-y-1.5 list-disc list-inside">
+                            <li id="seido-li1">Fixed 6-month regulatory settlement deadline.</li>
+                            <li id="seido-li2">Strict TSE stock eligibility rules & high liquidity.</li>
+                            <li id="seido-li3">Subject to stock shortage premium fees (Gyakuhibu).</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-brand-teal transition">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-brand-teal"></span>
+                            <h4 class="font-bold text-slate-900 text-base" id="card-ippan-title">General Trade (一般信用)</h4>
+                        </div>
+                        <ul class="text-xs sm:text-sm text-slate-600 mt-2 space-y-1.5 list-disc list-inside">
+                            <li id="ippan-li1">Repayment terms customizable (1 day to unlimited).</li>
+                            <li id="ippan-li2">Terms established between client and broker.</li>
+                            <li id="ippan-li3">No Gyakuhibu fees, but higher base lending rates.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7">
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div class="chart-container">
+                            <canvas id="frameworkChart"></canvas>
+                        </div>
+                        <p class="text-center text-xs text-slate-500 mt-2" id="chart1-caption">Feature comparison across key trading attributes (Normalized Index 0 - 100)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow-md p-6 sm:p-8 border border-slate-100">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold text-slate-900" id="sec2-title">2. End-to-End Margin Trading Workflow</h3>
+                <p class="text-slate-600 mt-2 text-sm sm:text-base" id="sec2-desc">
+                    Executing a margin trade follows a regulated five-stage process from initial suitability screening to mandatory settlement or physical stock conversion.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-6">
+                <div class="relative bg-slate-50 rounded-xl p-4 border-t-4 border-brand-blue border-x border-b border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-black text-brand-blue uppercase tracking-widest">Step 01</span>
+                        <h4 class="font-bold text-slate-900 mt-1 text-sm sm:text-base" id="step1-title">Account Opening</h4>
+                        <p class="text-xs text-slate-600 mt-2" id="step1-desc">Pass broker suitability screening for leverage tolerance and open a dedicated Shin'yo account.</p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-slate-200 text-right font-bold text-lg text-slate-300">01</div>
+                </div>
+
+                <div class="relative bg-slate-50 rounded-xl p-4 border-t-4 border-brand-teal border-x border-b border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-black text-brand-teal uppercase tracking-widest">Step 02</span>
+                        <h4 class="font-bold text-slate-900 mt-1 text-sm sm:text-base" id="step2-title">Deposit Collateral</h4>
+                        <p class="text-xs text-slate-600 mt-2" id="step2-desc">Deposit min ¥300,000 cash or substitute stock certificates (evaluated at 80% market value).</p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-slate-200 text-right font-bold text-lg text-slate-300">02</div>
+                </div>
+
+                <div class="relative bg-slate-50 rounded-xl p-4 border-t-4 border-brand-amber border-x border-b border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-black text-brand-amber uppercase tracking-widest">Step 03</span>
+                        <h4 class="font-bold text-slate-900 mt-1 text-sm sm:text-base" id="step3-title">Order Execution</h4>
+                        <p class="text-xs text-slate-600 mt-2" id="step3-desc">Execute <b>Kaidate</b> (Long: borrow cash to buy) or <b>Uridate</b> (Short: borrow shares to sell).</p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-slate-200 text-right font-bold text-lg text-slate-300">03</div>
+                </div>
+
+                <div class="relative bg-slate-50 rounded-xl p-4 border-t-4 border-brand-rose border-x border-b border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-black text-brand-rose uppercase tracking-widest">Step 04</span>
+                        <h4 class="font-bold text-slate-900 mt-1 text-sm sm:text-base" id="step4-title">Position Monitoring</h4>
+                        <p class="text-xs text-slate-600 mt-2" id="step4-desc">Track daily mark-to-market prices, interest fees, and maintain ratio above 20% to avoid Oishō.</p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-slate-200 text-right font-bold text-lg text-slate-300">04</div>
+                </div>
+
+                <div class="relative bg-slate-50 rounded-xl p-4 border-t-4 border-brand-emerald border-x border-b border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-black text-brand-emerald uppercase tracking-widest">Step 05</span>
+                        <h4 class="font-bold text-slate-900 mt-1 text-sm sm:text-base" id="step5-title">Settlement Exit</h4>
+                        <p class="text-xs text-slate-600 mt-2" id="step5-desc">Close via market counter-trade (Kessai) or actual delivery/payment (Gembiki / Gemwatashi).</p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-slate-200 text-right font-bold text-lg text-slate-300">05</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow-md p-6 sm:p-8 border border-slate-100">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold text-slate-900" id="sec3-title">3. Leverage Amplification & Margin Call Mechanics</h3>
+                <p class="text-slate-600 mt-2 text-sm sm:text-base" id="sec3-desc">
+                    While leverage magnifies returns on capital, unexpected price declines rapidly erode collateral value, triggering mandatory margin calls (Oishō) when collateral ratios fall below minimum requirements.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-base mb-1" id="chart2-title">Return Amplification: Cash vs. 3.33x Margin</h4>
+                        <p class="text-xs text-slate-500 mb-4" id="chart2-subtitle">Comparing Net Return on Initial Capital for a 20% price move</p>
+                        <div class="chart-container">
+                            <canvas id="leverageChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-600">
+                        <span class="font-bold text-slate-900" id="note-leverage-head">Key Takeaway:</span>
+                        <span id="note-leverage-body">A +20% price increase generates a 66.67% return on initial deposit under maximum leverage, but a -20% drop inflicts an equivalent 66.67% capital loss.</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-base mb-1" id="chart3-title">Margin Call (追証 - Oishō) Trigger Curve</h4>
+                        <p class="text-xs text-slate-500 mb-4" id="chart3-subtitle">Collateral Maintenance Ratio (%) vs. Stock Price Decline (Base ¥1,000)</p>
+                        <div class="chart-container">
+                            <canvas id="marginCallChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900">
+                        <span class="font-bold text-amber-900" id="note-oisho-head">Margin Call Threshold:</span>
+                        <span id="note-oisho-body">When stock price drops below ¥920 (-8%), maintenance ratio breaks the 20% line, requiring immediate cash injection within 1-2 business days.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <section class="lg:col-span-5 bg-white rounded-2xl shadow-md p-6 border border-slate-100 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2" id="sec4-title">4. Cost & Fee Components</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mb-4" id="sec4-desc">
+                        Margin trades incur specific operational borrowing costs that differ substantially between Long (Kaidate) and Short (Uridate) positions.
+                    </p>
+                    <div class="chart-container">
+                        <canvas id="costChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="mt-4 space-y-2 text-xs">
+                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between items-center">
+                        <div>
+                            <span class="font-bold text-slate-800" id="fee1-title">Borrowing Interest Rate (買方金利)</span>
+                            <p class="text-slate-500 text-[11px]" id="fee1-desc">Applied to long cash borrowings (~1.5% - 2.8% p.a.)</p>
+                        </div>
+                        <span class="font-bold text-brand-blue">Long Position</span>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between items-center">
+                        <div>
+                            <span class="font-bold text-slate-800" id="fee2-title">Stock Lending Fee (貸株料)</span>
+                            <p class="text-slate-500 text-[11px]" id="fee2-desc">Applied to short share rentals (~1.1% - 1.8% p.a.)</p>
+                        </div>
+                        <span class="font-bold text-brand-teal">Short Position</span>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 flex justify-between items-center">
+                        <div>
+                            <span class="font-bold text-rose-900" id="fee3-title">Gyakuhibu Premium (逆日歩)</span>
+                            <p class="text-rose-700 text-[11px]" id="fee3-desc">Inverse split fee triggered during severe stock shortages</p>
+                        </div>
+                        <span class="font-bold text-brand-rose">Short Risk</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="lg:col-span-7 bg-white rounded-2xl shadow-md p-6 border border-slate-100 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xl font-bold text-slate-900" id="sim-title">5. Interactive Multi-Stock Portfolio Simulator</h3>
+                        <span class="px-2.5 py-1 text-xs font-semibold bg-brand-lightBlue text-brand-blue rounded-lg" id="sim-badge">Live Scenario Model</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 mb-5" id="sim-desc">
+                        Simulate multi-stock margin positions using <b>¥300,000 cash collateral</b>. Select share counts and adjust price sliders for both <b>Stock X (Base ¥1,000)</b> and <b>Stock Y (Base ¥500)</b> to observe combined portfolio maintenance health.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-slate-800" id="stockX-title">Stock X (Base ¥1,000)</span>
+                                <span class="text-xs font-semibold text-brand-blue" id="sliderValueX">¥1,000</span>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="text-[11px] text-slate-500 font-semibold block mb-1" id="stockX-qty-label">Position Volume:</label>
+                                <div class="inline-flex rounded-lg border border-slate-300 p-0.5 bg-white shadow-sm w-full justify-between">
+                                    <button onclick="setSharesX(0)" id="btn-sharesX-0" class="w-1/3 py-1 text-xs font-semibold rounded-md transition-all text-slate-600 hover:text-slate-900">0 Shares</button>
+                                    <button onclick="setSharesX(500)" id="btn-sharesX-500" class="w-1/3 py-1 text-xs font-semibold rounded-md transition-all text-slate-600 hover:text-slate-900">500 Shares</button>
+                                    <button onclick="setSharesX(1000)" id="btn-sharesX-1000" class="w-1/3 py-1 text-xs font-semibold rounded-md transition-all text-white bg-brand-blue shadow">1,000 Shares</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="priceSliderX" class="text-[11px] text-slate-500 font-semibold block mb-1" id="sliderX-label">Stock X Price Slider:</label>
+                                <input type="range" id="priceSliderX" min="600" max="1400" step="20" value="1000" class="w-full h-1.5 bg-slate-300 rounded-lg appearance-none cursor-pointer accent-brand-blue">
+                                <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                    <span>¥600 (-40%)</span>
+                                    <span>¥1,000</span>
+                                    <span>¥1,400 (+40%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-slate-800" id="stockY-title">Stock Y (Base ¥500)</span>
+                                <span class="text-xs font-semibold text-brand-teal" id="sliderValueY">¥500</span>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="text-[11px] text-slate-500 font-semibold block mb-1" id="stockY-qty-label">Position Volume:</label>
+                                <div class="inline-flex rounded-lg border border-slate-300 p-0.5 bg-white shadow-sm w-full justify-between">
+                                    <button onclick="setSharesY(0)" id="btn-sharesY-0" class="w-1/3 py-1 text-xs font-semibold rounded-md transition-all text-white bg-brand-teal shadow">0 Shares</button>
+                                    <button onclick="setSharesY(300)" id="btn-sharesY-300" class="w-1/3 py-1 text-xs font-semibold rounded-md transition-all text-slate-600 hover:text-slate-900">300 Shares</button>
+                                    <button onclick="setSharesY(500)" id="btn-sharesY-500" class="w-1/3 py-1 text-xs font-semibold rounded-md transition-all text-slate-600 hover:text-slate-900">500 Shares</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="priceSliderY" class="text-[11px] text-slate-500 font-semibold block mb-1" id="sliderY-label">Stock Y Price Slider:</label>
+                                <input type="range" id="priceSliderY" min="200" max="800" step="10" value="500" class="w-full h-1.5 bg-slate-300 rounded-lg appearance-none cursor-pointer accent-brand-teal">
+                                <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                    <span>¥200 (-60%)</span>
+                                    <span>¥500</span>
+                                    <span>¥800 (+60%)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 mb-4 flex justify-between items-center text-xs text-slate-500">
+                        <span id="sim-init-val-label">Initial Combined Value:</span>
+                        <span class="font-bold text-slate-800" id="simInitVal">¥1,000,000</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <p class="text-[11px] text-slate-500 font-semibold uppercase" id="sim-pos-label">Total Current Value</p>
+                            <p class="text-base sm:text-lg font-bold text-slate-900 mt-0.5" id="simPosVal">¥1,000,000</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <p class="text-[11px] text-slate-500 font-semibold uppercase" id="sim-pl-label">Combined P / L</p>
+                            <p class="text-base sm:text-lg font-bold text-slate-900 mt-0.5" id="simPL">¥0</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <p class="text-[11px] text-slate-500 font-semibold uppercase" id="sim-roi-label">Collateral Return</p>
+                            <p class="text-base sm:text-lg font-bold text-slate-900 mt-0.5" id="simROI">0.00%</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <p class="text-[11px] text-slate-500 font-semibold uppercase" id="sim-net-label">Net Collateral</p>
+                            <p class="text-base sm:text-lg font-bold text-slate-900 mt-0.5" id="simNetCollateral">¥300,000</p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 col-span-2 sm:col-span-2">
+                            <p class="text-[11px] text-slate-500 font-semibold uppercase" id="sim-ratio-label">Maintenance Margin Ratio</p>
+                            <p class="text-base sm:text-lg font-bold text-slate-900 mt-0.5" id="simRatio">30.00%</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="simStatusBox" class="mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 transition-all duration-300">
+                    <div class="flex items-center space-x-2">
+                        <span id="simStatusIcon" class="text-lg">🛡</span>
+                        <h4 class="font-bold text-sm" id="simStatusTitle">Healthy Collateral Status</h4>
+                    </div>
+                    <p class="text-xs mt-1" id="simStatusDesc">The current collateral ratio is above the required maintenance threshold of 20%. No additional funds required.</p>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <footer class="bg-brand-dark text-slate-400 py-8 px-4 sm:px-6 lg:px-8 border-t border-slate-800 mt-12">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center text-xs space-y-4 sm:space-y-0">
+            <div>
+                <p class="font-semibold text-slate-300" id="footer-copy">Tokyo Stock Exchange Margin Trading Educational Framework</p>
+                <p class="text-slate-500 mt-0.5" id="footer-sub">Data compiled from TSE regulations, Japan Securities Finance Co., and brokerage standards.</p>
+            </div>
+            <div class="text-slate-500 text-right">
+                <p id="footer-disclaimer">For educational purposes only. Margin trading involves substantial leverage risks.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentLang = 'en';
+        let selectedSharesX = 1000;
+        let selectedSharesY = 0;
+
+        const i18n = {
+            en: {
+                navTitle: "TSE Margin Trading Infographic",
+                navSubtitle: "Tokyo Stock Exchange Mechanism & Strategy",
+                heroBadge: "Financial Market Architecture",
+                heroHeading: "Understanding Shin'yo Torihiki (信用取引)",
+                heroDesc: "Margin trading on the Tokyo Stock Exchange allows investors to leverage their capital up to 3.33x by borrowing funds or shares through registered brokerages and Japan Securities Finance Co. (JSF). Explore the mechanisms, costs, and risk thresholds below.",
+                kpi1Label: "Max Leverage Ratio",
+                kpi1Sub: "Max position per deposit",
+                kpi2Label: "Initial Margin Rate",
+                kpi2Sub: "Min cash/stock collateral",
+                kpi3Label: "Maintenance Threshold",
+                kpi3Sub: "Margin Call (Oishō) line",
+                kpi4Label: "Min Capital Limit",
+                kpi4Sub: "Absolute regulatory base",
+                sec1Title: "1. Standardized vs. General Margin Trading",
+                sec1Desc: "TSE offers two main structural categories for margin transactions. Standardized trades follow uniform exchange mandates, whereas General trades allow customized terms negotiated directly with the brokerage.",
+                cardSeidoTitle: "Standardized Trade (制度信用)",
+                seidoLi1: "Fixed 6-month regulatory settlement deadline.",
+                seidoLi2: "Strict TSE stock eligibility rules & high liquidity.",
+                seidoLi3: "Subject to stock shortage premium fees (Gyakuhibu).",
+                cardIppanTitle: "General Trade (一般信用)",
+                ippanLi1: "Repayment terms customizable (1 day to unlimited).",
+                ippanLi2: "Terms established between client and broker.",
+                ippanLi3: "No Gyakuhibu fees, but higher base lending rates.",
+                chart1Caption: "Feature comparison across key trading attributes (Normalized Index 0 - 100)",
+                sec2Title: "2. End-to-End Margin Trading Workflow",
+                sec2Desc: "Executing a margin trade follows a regulated five-stage process from initial suitability screening to mandatory settlement or physical stock conversion.",
+                step1Title: "Account Opening",
+                step1Desc: "Pass broker suitability screening for leverage tolerance and open a dedicated Shin'yo account.",
+                step2Title: "Deposit Collateral",
+                step2Desc: "Deposit min ¥300,000 cash or substitute stock certificates (evaluated at 80% market value).",
+                step3Title: "Order Execution",
+                step3Desc: "Execute Kaidate (Long: borrow cash to buy) or Uridate (Short: borrow shares to sell).",
+                step4Title: "Position Monitoring",
+                step4Desc: "Track daily mark-to-market prices, interest fees, and maintain ratio above 20% to avoid Oishō.",
+                step5Title: "Settlement Exit",
+                step5Desc: "Close via market counter-trade (Kessai) or actual delivery/payment (Gembiki / Gemwatashi).",
+                sec3Title: "3. Leverage Amplification & Margin Call Mechanics",
+                sec3Desc: "While leverage magnifies returns on capital, unexpected price declines rapidly erode collateral value, triggering mandatory margin calls (Oishō) when collateral ratios fall below minimum requirements.",
+                chart2Title: "Return Amplification: Cash vs. 3.33x Margin",
+                chart2Subtitle: "Comparing Net Return on Initial Capital for a 20% price move",
+                noteLeverageHead: "Key Takeaway:",
+                noteLeverageBody: " A +20% price increase generates a 66.67% return on initial deposit under maximum leverage, but a -20% drop inflicts an equivalent 66.67% capital loss.",
+                chart3Title: "Margin Call (追証 - Oishō) Trigger Curve",
+                chart3Subtitle: "Collateral Maintenance Ratio (%) vs. Stock Price Decline (Base ¥1,000)",
+                noteOishoHead: "Margin Call Threshold:",
+                noteOishoBody: " When stock price drops below ¥920 (-8%), maintenance ratio breaks the 20% line, requiring immediate cash injection within 1-2 business days.",
+                sec4Title: "4. Cost & Fee Components",
+                sec4Desc: "Margin trades incur specific operational borrowing costs that differ substantially between Long (Kaidate) and Short (Uridate) positions.",
+                fee1Title: "Borrowing Interest Rate (買方金利)",
+                fee1Desc: "Applied to long cash borrowings (~1.5% - 2.8% p.a.)",
+                fee2Title: "Stock Lending Fee (貸株料)",
+                fee2Desc: "Applied to short share rentals (~1.1% - 1.8% p.a.)",
+                fee3Title: "Gyakuhibu Premium (逆日歩)",
+                fee3Desc: "Inverse split fee triggered during severe stock shortages",
+                simTitle: "5. Interactive Multi-Stock Portfolio Simulator",
+                simBadge: "Live Scenario Model",
+                simDesc: "Simulate multi-stock margin positions using ¥300,000 cash collateral. Select share counts and adjust price sliders for both Stock X (Base ¥1,000) and Stock Y (Base ¥500) to observe combined portfolio maintenance health.",
+                stockXTitle: "Stock X (Base ¥1,000)",
+                stockYTitle: "Stock Y (Base ¥500)",
+                stockXQtyLabel: "Position Volume:",
+                stockYQtyLabel: "Position Volume:",
+                sliderXLabel: "Stock X Price Slider:",
+                sliderYLabel: "Stock Y Price Slider:",
+                btn0Shares: "0 Shares",
+                btn300Shares: "300 Shares",
+                btn500Shares: "500 Shares",
+                btn1000Shares: "1,000 Shares",
+                simInitValLabel: "Initial Combined Value:",
+                simPosLabel: "Total Current Value",
+                simPlLabel: "Combined P / L",
+                simRoiLabel: "Collateral Return",
+                simNetLabel: "Net Collateral",
+                simRatioLabel: "Maintenance Margin Ratio",
+                footerCopy: "Tokyo Stock Exchange Margin Trading Educational Framework",
+                footerSub: "Data compiled from TSE regulations, Japan Securities Finance Co., and brokerage standards.",
+                footerDisclaimer: "For educational purposes only. Margin trading involves substantial leverage risks."
+            },
+            jp: {
+                navTitle: "東証信用取引 インフォグラフィック",
+                navSubtitle: "東京証券取引所 信用取引の仕組みと戦略",
+                heroBadge: "金融市場アーキテクチャ",
+                heroHeading: "信用取引の仕組みを完全理解",
+                heroDesc: "東京証券取引所における信用取引では、証券会社や日本証券金融（日証金）から資金や株式を借りることで、手元資金の最大約3.33倍の取引が可能です。コスト構造、レバレッジ効果、追証リスクを解説します。",
+                kpi1Label: "最大レバレッジ",
+                kpi1Sub: "保証金の最大約3.33倍",
+                kpi2Label: "委託保証金率",
+                kpi2Sub: "最低30%以上の担保が必要",
+                kpi3Label: "保証金維持率",
+                kpi3Sub: "追証（おいしょう）ライン 20%-25%",
+                kpi4Label: "最低保証金額",
+                kpi4Sub: "法定最低ライン 30万円",
+                sec1Title: "1. 制度信用取引 vs 一般信用取引",
+                sec1Desc: "信用取引には、東証のルールに基づいた「制度信用」と、投資家と証券会社間で条件を決める「一般信用」の2種類があります。",
+                cardSeidoTitle: "制度信用取引",
+                seidoLi1: "返済期限は最長6ヶ月（一律）。",
+                seidoLi2: "対象銘柄は東証基準をクリアした高流動性銘柄。",
+                seidoLi3: "株不足時に逆日歩（ぎゃくひぶ）が発生するリスクあり。",
+                cardIppanTitle: "一般信用取引",
+                ippanLi1: "返済期限は自由設定（無制限や1日など）。",
+                ippanLi2: "金利・貸株料は証券会社ごとに異なる。",
+                ippanLi3: "逆日歩は発生しないが、金利がやや高め。",
+                chart1Caption: "取引属性ごとの比較指標 (標準化インデックス 0 - 100)",
+                sec2Title: "2. 信用取引の基本フロー",
+                sec2Desc: "口座開設の適合性審査から、保証金差入、発注、ポジション管理、最終決済（反対売買・現引き・現渡し）までの5ステップ。",
+                step1Title: "口座開設・審査",
+                step1Desc: "証券会社の投資経験・資力審査を受け、信用取引口座を開設。",
+                step2Title: "保証金の入金",
+                step2Desc: "最低30万円の現金または代用有価証券（時価80%評価）を預託。",
+                step3Title: "新規注文の発注",
+                step3Desc: "「買い建て（買方）」または「売り建て（空売り）」を発注。",
+                step4Title: "ポジション管理",
+                step4Desc: "日々の値 fluctuations と金利をモニタリングし、維持率20%以上を確保。",
+                step5Title: "決済（返済）",
+                step5Desc: "反対売買による差金決済、または「現引き」「現渡し」で清算。",
+                sec3Title: "3. レバレッジ効果と追証（おいしょう）のメカニズム",
+                sec3Desc: "レバレッジは利益を拡大させる反面、株価下落時には保証金が急速に減少し、維持率20%を下回ると追証が発生します。",
+                chart2Title: "収益率の増幅比較：現物vs信用3.33倍",
+                chart2Subtitle: "株価20%変動時における自己資金に対するリターン率",
+                noteLeverageHead: "ポイント:",
+                noteLeverageBody: " 株価が20%上昇すると元本に対して66.67%の利益となりますが、20%下落すると66.67%の損失が発生します。",
+                chart3Title: "追証（おいしょう）発生感度曲線",
+                chart3Subtitle: "株価下落（基準1,000円）に対する保証金維持率（%）の推移",
+                noteOishoHead: "追証発生ライン:",
+                noteOishoBody: " 株価が920円（-8%）を下回ると維持率が20%を割り込み、1〜2営業日以内の追加入金が必要となります。",
+                sec4Title: "4. コスト・手数料の構造",
+                sec4Desc: "買い建てと売り建てでは発生する費用項目が異なります。",
+                fee1Title: "買方金利（かいかたきんり）",
+                fee1Desc: "買い建て時に借りる資金に対する利息（年1.5%〜2.8%程度）",
+                fee2Title: "貸株料（かしかぶりょう）",
+                fee2Desc: "売り建て時に借りる株式に対するレンタル料（年1.1%〜1.8%程度）",
+                fee3Title: "逆日歩（ぎゃくひぶ）",
+                fee3Desc: "売り建て超過による株不足時に発生するプレミアム費用",
+                simTitle: "5. 複数銘柄 ポートフォリオ シミュレーター",
+                simBadge: "リアルタイム試算",
+                simDesc: "【設定】現金保証金30万円で複数銘柄（銘柄X：基準1,000円、銘柄Y：基準500円）の信用建玉を試算。各銘柄の株数と株価スライダーを調整して、ポートフォリオ全体の保証金維持率をシミュレーションできます。",
+                stockXTitle: "銘柄 X（基準 1,000円）",
+                stockYTitle: "銘柄 Y（基準 500円）",
+                stockXQtyLabel: "買付株数の選択:",
+                stockYQtyLabel: "買付株数の選択:",
+                sliderXLabel: "銘柄 X 株価スライダー:",
+                sliderYLabel: "銘柄 Y 株価スライダー:",
+                btn0Shares: "0株",
+                btn300Shares: "300株",
+                btn500Shares: "500株",
+                btn1000Shares: "1,000株",
+                simInitValLabel: "新規建玉総額:",
+                simPosLabel: "現在の建玉総額",
+                simPlLabel: "合計評価損益",
+                simRoiLabel: "元本リターン率",
+                simNetLabel: "実質保証金",
+                simRatioLabel: "保証金維持率",
+                footerCopy: "東京証券取引所 信用取引学習フレームワーク",
+                footerSub: "東証規則、日本証券金融（日証金）、証券会社基準に基づいて作成",
+                footerDisclaimer: "本コンテンツは教育目的です。信用取引には元本を超える損失リスクがあります。"
+            },
+            my: {
+                navTitle: "TSE Margin Trading Infographic",
+                navSubtitle: "တိုကျိုစတော့အိတ်ချိန်း Margin Trading လမ်းညွှန်",
+                heroBadge: "ဘဏ္ဍာရေးဈေးကွက် စနစ်",
+                heroHeading: "Shin'yo Torihiki (信用取引) ကို လေ့လာခြင်း",
+                heroDesc: "တိုကျိုစတော့အိတ်ချိန်းတွင် Margin Trading ပြုလုပ်ခြင်းဖြင့် မိမိအာမခံငွေ၏ 3.33 ဆအထိ တိုးမြှင့်၍ စတော့နှင့် ငွေကြေးများကို ချေးယူ ရောင်းဝယ်နိုင်ပါသည်။ အောက်တွင် လုပ်ဆောင်ချက် ယန္တရား၊ စုန်ကျစရိတ်နှင့် စွန့်စားရမှုများကို လေ့လာနိုင်ပါသည်။",
+                kpi1Label: "အများဆုံး Leverage",
+                kpi1Sub: "အာမခံငွေ၏ 3.33 ဆအထိ",
+                kpi2Label: "စတင်တင်ပြရမည့် Margin",
+                kpi2Sub: "အနည်းဆုံး 30% အာမခံငွေ",
+                kpi3Label: "Maintenance သတ်မှတ်ချက်",
+                kpi3Sub: "Margin Call (Oishō) 20%-25%",
+                kpi4Label: "အနည်းဆုံး မတည်ငွေ",
+                kpi4Sub: "အနည်းဆုံး ယန်း 300,000",
+                sec1Title: "၁။ Standardized နှင့် General Margin Trading ယှဉ်ပြိုင်ချက်",
+                sec1Desc: "TSE တွင် Margin Trading အမျိုးအစား ၂ မျိုးရှိသည်။ Standardized သည် စည်းမျဉ်းအတိုင်း ဆောင်ရွက်ပြီး General သည် ပွဲစားနှင့် ညှိနှိုင်းဆောင်ရွက်သည်။",
+                cardSeidoTitle: "Standardized Trade (制度信用)",
+                seidoLi1: "ပြန်လည်ပေးဆပ်ရမည့် သက်တမ်းမှာ ၆ လ အတိအကျဖြစ်သည်။",
+                seidoLi2: "TSE မှ သတ်မှတ်ထားသော စတော့များကိုသာ ရောင်းဝယ်နိုင်သည်။",
+                seidoLi3: "စတော့ရှားပါးပါက Gyakuhibu အပိုကြေး ပေးဆောင်ရနိုင်သည်။",
+                cardIppanTitle: "General Trade (一般信用)",
+                ippanLi1: "သက်တမ်းကို ၁ ရက်မှ အကန့်အသတ်မရှိ ညှိနှိုင်းနိုင်သည်။",
+                ippanLi2: "အတိုးနှုန်းနှင့် သက်တမ်းကို ပွဲစားနှင့် သဘောတူသတ်မှတ်သည်။",
+                ippanLi3: "Gyakuhibu ပေးရန်မလိုသော်လည်း အတိုးနှုန်း ပိုမြင့်နိုင်သည်။",
+                chart1Caption: "အဓိက အင်္ဂါရပ်များ နှိုင်းယှဉ်ချက် (Index 0 - 100)",
+                sec2Title: "၂။ Margin Trading လုပ်ငန်းစဉ် အဆင့်ဆင့်",
+                sec2Desc: "အကောင့်ဖွင့်လှစ်ခြင်းမှစ၍ စာရင်းရှင်းလင်း ပိတ်သိမ်းခြင်းအထိ အဆင့် ၅ ဆင့်။",
+                step1Title: "အကောင့်ဖွင့်ခြင်း",
+                step1Desc: "စိစစ်ချက်များကို ကျော်လွန်ပြီး Margin Account ဖွင့်လှစ်ခြင်း။",
+                step2Title: "အာမခံငွေ တင်ပြခြင်း",
+                step2Desc: "အနည်းဆုံး ယန်း 300,000 Cash သို့မဟုတ် စတော့များ တင်ပြခြင်း။",
+                step3Title: "အော်ဒါတင်ခြင်း",
+                step3Desc: "Kaidate (ဝယ်ယူခြင်း) သို့မဟုတ် Uridate (ကြိုတင်ရောင်းချခြင်း) ပြုလုပ်ခြင်း။",
+                step4Title: "Position စောင့်ကြည့်ခြင်း",
+                step4Desc: "နေ့စဉ်ဈေးနှုန်းနှင့် မာဂျင်ရာခိုင်နှုန်းကို 20% အထက် ထိန်းသိမ်းခြင်း။",
+                step5Title: "စာရင်းရှင်းလင်းခြင်း",
+                step5Desc: "ပြန်လည်ဝယ်/ရောင်းပြုလုပ်ခြင်း သို့မဟုတ် အစစ်အမှန် စာရင်းရှင်းခြင်း။",
+                sec3Title: "၃။ Leverage မြှောက်ဖော်ကိန်းနှင့် Margin Call ယန္တရား",
+                sec3Desc: "Leverage သည် အမြတ်ကို မြှင့်တင်ပေးသကဲ့သို့ ဈေးကျပါက အာမခံငွေကို လျင်မြန်စွာ လျော့နည်းစေပြီး Margin Call (Oishō) ဖြစ်ပေါ်စေသည်။",
+                chart2Title: "အမြတ်အစွန်း နှိုင်းယှဉ်ချက်: Cash vs 3.33x Margin",
+                chart2Subtitle: "ဈေးနှုန်း 20% ပြောင်းလဲမှုပေါ်မူတည်၍ ရရှိမည့် Return ရာခိုင်နှုန်း",
+                noteLeverageHead: "အဓိကအချက်:",
+                noteLeverageBody: " ဈေးနှုန်း 20% တက်ပါက အာမခံငွေအပေါ် 66.67% အမြတ်ရရှိမည်ဖြစ်ပြီး၊ 20% ကျပါက 66.67% အရှုံးပေါ်မည်ဖြစ်သည်။",
+                chart3Title: "Margin Call (Oishō) သတိပေး ပြသချက်",
+                chart3Subtitle: "စတော့ဈေးကျဆင်းမှုနှင့် အာမခံငွေ ထိန်းသိမ်းမှု ရာခိုင်နှုန်း (%)",
+                noteOishoHead: "Margin Call သတိပေးချက်:",
+                noteOishoBody: " စတော့ဈေး ယန်း 920 (-8%) အောက်ကျဆင်းပါက Maintenance Ratio သည် 20% အောက်ရောက်ရှိပြီး Margin Call ဖြစ်ပေါ်မည်ဖြစ်သည်။",
+                sec4Title: "၄။ စုန်ကျစရိတ် အမျိုးအစားများ",
+                sec4Desc: "Kaidate (Long) နှင့် Uridate (Short) တိုပေါ်မူတည်၍ ကုန်ကျစရိတ်များ ကွာခြားပါသည်။",
+                fee1Title: "Buy Interest Rate (買方金利)",
+                fee1Desc: "ငွေချေးယူဝယ်ယူမှုအတွက် ပေးရသော အတိုးနှုန်း (~1.5% - 2.8%)",
+                fee2Title: "Stock Lending Fee (貸株料)",
+                fee2Desc: "စတော့ချေးယူရောင်းချမှုအတွက် ပေးရသော ငှားရမ်းခ (~1.1% - 1.8%)",
+                fee3Title: "Gyakuhibu Premium (逆日歩)",
+                fee3Desc: "စတော့ရှားပါးချိန်တွင် Short Sellers များ ပေးဆောင်ရသော အပိုကြေး",
+                simTitle: "၅။ လက်တွေ့ စတော့ အများအပြား တွက်ချက်စက်",
+                simBadge: "Live Scenario Model",
+                simDesc: "ယန်း 300,000 အာမခံငွေဖြင့် Stock X (အခြေခံ ၁,၀၀၀ ယန်း) နှင့် Stock Y (အခြေခံ ၅၀၀ ယန်း) စတော့ ၂ မျိုးလုံးအား ပူးတွဲတွက်ချက်ကြည့်ပါ။ ရှယ်ယာအရေအတွက်နှင့် ဈေးနှုန်းများကို ပြောင်းလဲကြည့်နိုင်ပါသည်။",
+                stockXTitle: "Stock X (အခြေခံ ယန်း ၁,၀၀၀)",
+                stockYTitle: "Stock Y (အခြေခံ ယန်း ၅၀၀)",
+                stockXQtyLabel: "ရှယ်ယာ အရေအတွက်:",
+                stockYQtyLabel: "ရှယ်ယာ အရေအတွက်:",
+                sliderXLabel: "Stock X ဈေးနှုန်း ပြောင်းလဲရန်:",
+                sliderYLabel: "Stock Y ဈေးနှုန်း ပြောင်းလဲရန်:",
+                btn0Shares: "၀ ရှယ်ယာ",
+                btn300Shares: "၃၀၀ ရှယ်ယာ",
+                btn500Shares: "၅၀၀ ရှယ်ယာ",
+                btn1000Shares: "၁,၀၀၀ ရှယ်ယာ",
+                simInitValLabel: "စတင် စုစုပေါင်းတန်ဖိုး:",
+                simPosLabel: "လက်ရှိ စုစုပေါင်းတန်ဖိုး",
+                simPlLabel: "စုစုပေါင်း အရှုံး/အမြတ်",
+                simRoiLabel: "အာမခံငွေအပေါ် အမြတ်%",
+                simNetLabel: "လက်ကျန် အာမခံငွေ",
+                simRatioLabel: "အာမခံ ထိန်းသိမ်းမှု ရာခိုင်နှုန်း",
+                footerCopy: "တိုကျိုစတော့အိတ်ချိန်း Margin Trading သင်ခန်းစာ",
+                footerSub: "TSE စည်းမျဉ်းများနှင့် JSF စံနှုန်းများအပေါ် အခြေခံထားသည်",
+                footerDisclaimer: "ပညာပေးရန်အတွက်သာ ဖြစ်သည်။ Margin trading သည် စွန့်စားမှု မြင့်မားပါသည်။"
+            }
+        };
+
+        const charts = {};
+
+        function wrapLabel(str) {
+            if (typeof str !== 'string') return str;
+            if (str.length <= 16) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let currentLine = '';
+
+            words.forEach(word => {
+                if ((currentLine + ' ' + word).trim().length > 16) {
+                    if (currentLine) lines.push(currentLine.trim());
+                    currentLine = word;
+                } else {
+                    currentLine = (currentLine + ' ' + word).trim();
+                }
+            });
+            if (currentLine) lines.push(currentLine.trim());
+            return lines;
+        }
+
+        const sharedTooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        function initCharts() {
+            const ctx1 = document.getElementById('frameworkChart').getContext('2d');
+            charts.framework = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        wrapLabel('Liquidity & Market Depth'),
+                        wrapLabel('Settlement Term Flexibility'),
+                        wrapLabel('Stock Eligibility Range'),
+                        wrapLabel('Fee Cost Predictability')
+                    ],
+                    datasets: [
+                        {
+                            label: 'Standardized (制度信用)',
+                            data: [95, 40, 90, 60],
+                            backgroundColor: '#0284c7'
+                        },
+                        {
+                            label: 'General (一般信用)',
+                            data: [65, 95, 60, 85],
+                            backgroundColor: '#0d9488'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        tooltip: sharedTooltipConfig,
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, max: 100 }
+                    }
+                }
+            });
+
+            const ctx2 = document.getElementById('leverageChart').getContext('2d');
+            charts.leverage = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        wrapLabel('Bearish Scenario (-20% Price Move)'),
+                        wrapLabel('Neutral Scenario (0% Price Move)'),
+                        wrapLabel('Bullish Scenario (+20% Price Move)')
+                    ],
+                    datasets: [
+                        {
+                            label: 'Direct Cash Trade (1x)',
+                            data: [-20.0, 0.0, 20.0],
+                            backgroundColor: '#94a3b8'
+                        },
+                        {
+                            label: 'Margin Trade (3.33x Leverage)',
+                            data: [-66.67, 0.0, 66.67],
+                            backgroundColor: ['#e11d48', '#64748b', '#059669']
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: sharedTooltipConfig,
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: function(value) { return value + '%'; }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const ctx3 = document.getElementById('marginCallChart').getContext('2d');
+            charts.marginCall = new Chart(ctx3, {
+                type: 'line',
+                data: {
+                    labels: ['¥1,100', '¥1,050', '¥1,000 (Base)', '¥950', '¥920 (Oishō Line)', '¥880', '¥800'],
+                    datasets: [
+                        {
+                            label: 'Collateral Maintenance Ratio (%)',
+                            data: [36.36, 33.33, 30.00, 26.31, 20.00, 15.00, 12.50],
+                            borderColor: '#0284c7',
+                            backgroundColor: 'rgba(2, 132, 199, 0.1)',
+                            fill: true,
+                            tension: 0.2,
+                            pointBackgroundColor: ['#059669', '#059669', '#0284c7', '#d97706', '#e11d48', '#e11d48', '#e11d48'],
+                            pointRadius: 6
+                        },
+                        {
+                            label: 'Minimum Maintenance Threshold (20%)',
+                            data: [20, 20, 20, 20, 20, 20, 20],
+                            borderColor: '#e11d48',
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: sharedTooltipConfig,
+                        legend: { position: 'bottom' }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 45,
+                            ticks: {
+                                callback: function(value) { return value + '%'; }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const ctx4 = document.getElementById('costChart').getContext('2d');
+            charts.cost = new Chart(ctx4, {
+                type: 'doughnut',
+                data: {
+                    labels: [
+                        wrapLabel('Long Interest Rate (買方金利)'),
+                        wrapLabel('Short Stock Lending Fee (貸株料)'),
+                        wrapLabel('Gyakuhibu Premium Short Risk (逆日歩)'),
+                        wrapLabel('Base Exchange Clear Fee')
+                    ],
+                    datasets: [{
+                        data: [45, 30, 20, 5],
+                        backgroundColor: ['#0284c7', '#0d9488', '#e11d48', '#cbd5e1']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: sharedTooltipConfig,
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function setSharesX(count) {
+            selectedSharesX = count;
+            [0, 500, 1000].forEach(c => {
+                const btn = document.getElementById(`btn-sharesX-${c}`);
+                if (btn) {
+                    if (c === count) {
+                        btn.className = "w-1/3 py-1 text-xs font-semibold rounded-md transition-all text-white bg-brand-blue shadow";
+                    } else {
+                        btn.className = "w-1/3 py-1 text-xs font-semibold rounded-md transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100";
+                    }
+                }
+            });
+            updateSimulator();
+        }
+
+        function setSharesY(count) {
+            selectedSharesY = count;
+            [0, 300, 500].forEach(c => {
+                const btn = document.getElementById(`btn-sharesY-${c}`);
+                if (btn) {
+                    if (c === count) {
+                        btn.className = "w-1/3 py-1 text-xs font-semibold rounded-md transition-all text-white bg-brand-teal shadow";
+                    } else {
+                        btn.className = "w-1/3 py-1 text-xs font-semibold rounded-md transition-all text-slate-600 hover:text-slate-900 hover:bg-slate-100";
+                    }
+                }
+            });
+            updateSimulator();
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const dict = i18n[lang];
+
+            ['en', 'jp', 'my'].forEach(l => {
+                const btn = document.getElementById(`btn-${l}`);
+                if (l === lang) {
+                    btn.className = "px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-200 text-white bg-brand-blue shadow";
+                } else {
+                    btn.className = "px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-200 text-slate-300 hover:text-white";
+                }
+            });
+
+            document.getElementById('nav-title').innerText = dict.navTitle;
+            document.getElementById('nav-subtitle').innerText = dict.navSubtitle;
+            document.getElementById('hero-badge').innerText = dict.heroBadge;
+            document.getElementById('hero-heading').innerText = dict.heroHeading;
+            document.getElementById('hero-desc').innerText = dict.heroDesc;
+
+            document.getElementById('kpi1-label').innerText = dict.kpi1Label;
+            document.getElementById('kpi1-sub').innerText = dict.kpi1Sub;
+            document.getElementById('kpi2-label').innerText = dict.kpi2Label;
+            document.getElementById('kpi2-sub').innerText = dict.kpi2Sub;
+            document.getElementById('kpi3-label').innerText = dict.kpi3Label;
+            document.getElementById('kpi3-sub').innerText = dict.kpi3Sub;
+            document.getElementById('kpi4-label').innerText = dict.kpi4Label;
+            document.getElementById('kpi4-sub').innerText = dict.kpi4Sub;
+
+            document.getElementById('sec1-title').innerText = dict.sec1Title;
+            document.getElementById('sec1-desc').innerText = dict.sec1Desc;
+            document.getElementById('card-seido-title').innerText = dict.cardSeidoTitle;
+            document.getElementById('seido-li1').innerText = dict.seidoLi1;
+            document.getElementById('seido-li2').innerText = dict.seidoLi2;
+            document.getElementById('seido-li3').innerText = dict.seidoLi3;
+            document.getElementById('card-ippan-title').innerText = dict.cardIppanTitle;
+            document.getElementById('ippan-li1').innerText = dict.ippanLi1;
+            document.getElementById('ippan-li2').innerText = dict.ippanLi2;
+            document.getElementById('ippan-li3').innerText = dict.ippanLi3;
+            document.getElementById('chart1-caption').innerText = dict.chart1Caption;
+
+            document.getElementById('sec2-title').innerText = dict.sec2Title;
+            document.getElementById('sec2-desc').innerText = dict.sec2Desc;
+            document.getElementById('step1-title').innerText = dict.step1Title;
+            document.getElementById('step1-desc').innerText = dict.step1Desc;
+            document.getElementById('step2-title').innerText = dict.step2Title;
+            document.getElementById('step2-desc').innerText = dict.step2Desc;
+            document.getElementById('step3-title').innerText = dict.step3Title;
+            document.getElementById('step3-desc').innerText = dict.step3Desc;
+            document.getElementById('step4-title').innerText = dict.step4Title;
+            document.getElementById('step4-desc').innerText = dict.step4Desc;
+            document.getElementById('step5-title').innerText = dict.step5Title;
+            document.getElementById('step5-desc').innerText = dict.step5Desc;
+
+            document.getElementById('sec3-title').innerText = dict.sec3Title;
+            document.getElementById('sec3-desc').innerText = dict.sec3Desc;
+            document.getElementById('chart2-title').innerText = dict.chart2Title;
+            document.getElementById('chart2-subtitle').innerText = dict.chart2Subtitle;
+            document.getElementById('note-leverage-head').innerText = dict.noteLeverageHead;
+            document.getElementById('note-leverage-body').innerText = dict.noteLeverageBody;
+            document.getElementById('chart3-title').innerText = dict.chart3Title;
+            document.getElementById('chart3-subtitle').innerText = dict.chart3Subtitle;
+            document.getElementById('note-oisho-head').innerText = dict.noteOishoHead;
+            document.getElementById('note-oisho-body').innerText = dict.noteOishoBody;
+
+            document.getElementById('sec4-title').innerText = dict.sec4Title;
+            document.getElementById('sec4-desc').innerText = dict.sec4Desc;
+            document.getElementById('fee1-title').innerText = dict.fee1Title;
+            document.getElementById('fee1-desc').innerText = dict.fee1Desc;
+            document.getElementById('fee2-title').innerText = dict.fee2Title;
+            document.getElementById('fee2-desc').innerText = dict.fee2Desc;
+            document.getElementById('fee3-title').innerText = dict.fee3Title;
+            document.getElementById('fee3-desc').innerText = dict.fee3Desc;
+
+            document.getElementById('sim-title').innerText = dict.simTitle;
+            document.getElementById('sim-badge').innerText = dict.simBadge;
+            document.getElementById('sim-desc').innerText = dict.simDesc;
+
+            document.getElementById('stockX-title').innerText = dict.stockXTitle;
+            document.getElementById('stockY-title').innerText = dict.stockYTitle;
+            document.getElementById('stockX-qty-label').innerText = dict.stockXQtyLabel;
+            document.getElementById('stockY-qty-label').innerText = dict.stockYQtyLabel;
+            document.getElementById('sliderX-label').innerText = dict.sliderXLabel;
+            document.getElementById('sliderY-label').innerText = dict.sliderYLabel;
+
+            document.getElementById('btn-sharesX-0').innerText = dict.btn0Shares;
+            document.getElementById('btn-sharesX-500').innerText = dict.btn500Shares;
+            document.getElementById('btn-sharesX-1000').innerText = dict.btn1000Shares;
+
+            document.getElementById('btn-sharesY-0').innerText = dict.btn0Shares;
+            document.getElementById('btn-sharesY-300').innerText = dict.btn300Shares;
+            document.getElementById('btn-sharesY-500').innerText = dict.btn500Shares;
+
+            document.getElementById('sim-init-val-label').innerText = dict.simInitValLabel;
+            document.getElementById('sim-pos-label').innerText = dict.simPosLabel;
+            document.getElementById('sim-pl-label').innerText = dict.simPlLabel;
+            document.getElementById('sim-roi-label').innerText = dict.simRoiLabel;
+            document.getElementById('sim-net-label').innerText = dict.simNetLabel;
+            document.getElementById('sim-ratio-label').innerText = dict.simRatioLabel;
+
+            document.getElementById('footer-copy').innerText = dict.footerCopy;
+            document.getElementById('footer-sub').innerText = dict.footerSub;
+            document.getElementById('footer-disclaimer').innerText = dict.footerDisclaimer;
+
+            updateSimulator();
+        }
+
+        function updateSimulator() {
+            const priceX = parseFloat(document.getElementById('priceSliderX').value);
+            const priceY = parseFloat(document.getElementById('priceSliderY').value);
+
+            document.getElementById('sliderValueX').innerText = `¥${priceX.toLocaleString()}`;
+            document.getElementById('sliderValueY').innerText = `¥${priceY.toLocaleString()}`;
+
+            const entryPriceX = 1000;
+            const entryPriceY = 500;
+            const initialCollateral = 300000;
+
+            const initValX = entryPriceX * selectedSharesX;
+            const initValY = entryPriceY * selectedSharesY;
+            const totalInitVal = initValX + initValY;
+
+            const curValX = priceX * selectedSharesX;
+            const curValY = priceY * selectedSharesY;
+            const totalCurVal = curValX + curValY;
+
+            const plX = (priceX - entryPriceX) * selectedSharesX;
+            const plY = (priceY - entryPriceY) * selectedSharesY;
+            const totalPL = plX + plY;
+
+            const roi = (totalPL / initialCollateral) * 100;
+            const netCollateral = initialCollateral + totalPL;
+            
+            let maintenanceRatio = 0;
+            if (totalCurVal > 0) {
+                maintenanceRatio = (netCollateral / totalCurVal) * 100;
+            }
+
+            document.getElementById('simInitVal').innerText = `¥${totalInitVal.toLocaleString()}`;
+            document.getElementById('simPosVal').innerText = `¥${totalCurVal.toLocaleString()}`;
+
+            const plElem = document.getElementById('simPL');
+            if (totalPL > 0) {
+                plElem.innerText = `+¥${totalPL.toLocaleString()}`;
+                plElem.className = "text-base sm:text-lg font-bold text-brand-emerald mt-0.5";
+            } else if (totalPL < 0) {
+                plElem.innerText = `-¥${Math.abs(totalPL).toLocaleString()}`;
+                plElem.className = "text-base sm:text-lg font-bold text-brand-rose mt-0.5";
+            } else {
+                plElem.innerText = `¥0`;
+                plElem.className = "text-base sm:text-lg font-bold text-slate-900 mt-0.5";
+            }
+
+            const roiElem = document.getElementById('simROI');
+            roiElem.innerText = `${roi >= 0 ? '+' : ''}${roi.toFixed(2)}%`;
+            roiElem.className = roi >= 0 ? "text-base sm:text-lg font-bold text-brand-emerald mt-0.5" : "text-base sm:text-lg font-bold text-brand-rose mt-0.5";
+
+            document.getElementById('simNetCollateral').innerText = `¥${Math.max(0, netCollateral).toLocaleString()}`;
+            
+            const ratioElem = document.getElementById('simRatio');
+
+            const statusBox = document.getElementById('simStatusBox');
+            const statusIcon = document.getElementById('simStatusIcon');
+            const statusTitle = document.getElementById('simStatusTitle');
+            const statusDesc = document.getElementById('simStatusDesc');
+
+            if (totalCurVal === 0) {
+                ratioElem.innerText = "N/A";
+                ratioElem.className = "text-base sm:text-lg font-bold text-slate-500 mt-0.5";
+                
+                statusBox.className = "mt-4 p-4 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 transition-all duration-300 shadow-sm";
+                statusIcon.innerText = "ℹ️";
+
+                if (currentLang === 'en') {
+                    statusTitle.innerText = "No Positions Selected";
+                    statusDesc.innerText = "Select share counts for Stock X or Stock Y to calculate margin maintenance metrics.";
+                } else if (currentLang === 'jp') {
+                    statusTitle.innerText = "建玉が選択されていません";
+                    statusDesc.innerText = "銘柄Xまたは銘柄Yの株数を選択して維持率シミュレーションを開始してください。";
+                } else {
+                    statusTitle.innerText = "Position မရှိသေးပါ";
+                    statusDesc.innerText = "Margin တွက်ချက်မှု ပြုလုပ်ရန် Stock X သို့မဟုတ် Stock Y အတွက် ရှယ်ယာ အရေအတွက် ရွေးချယ်ပါ။";
+                }
+            } else {
+                ratioElem.innerText = `${maintenanceRatio.toFixed(2)}%`;
+
+                if (maintenanceRatio < 20) {
+                    statusBox.className = "mt-4 p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-950 transition-all duration-300 shadow-sm";
+                    statusIcon.innerText = "🚨";
+                    ratioElem.className = "text-base sm:text-lg font-bold text-brand-rose mt-0.5";
+
+                    if (currentLang === 'en') {
+                        statusTitle.innerText = "MARGIN CALL (追証 - OISHŌ) TRIGGERED!";
+                        statusDesc.innerText = `Portfolio maintenance ratio dropped to ${maintenanceRatio.toFixed(1)}% (< 20%). You must deposit additional cash/collateral immediately or positions will be forcibly liquidated.`;
+                    } else if (currentLang === 'jp') {
+                        statusTitle.innerText = "【警告】追証（おいしょう）が発生しました！";
+                        statusDesc.innerText = `ポートフォリオ全体の維持率が${maintenanceRatio.toFixed(1)}%に低下し、20%を割り込みました。指定期日までに追加入金が必要です。`;
+                    } else {
+                        statusTitle.innerText = "MARGIN CALL (OISHŌ) ဖြစ်ပေါ်ပါသည်!";
+                        statusDesc.innerText = `အာမခံငွေ ရာခိုင်နှုန်း ${maintenanceRatio.toFixed(1)}% အထိ ကျဆင်းသွားပါသဖြင့် 20% အောက် ရောက်ရှိသွားပါသည်။ အာမခံငွေ ချက်ချင်း ဖြည့်သွင်းရပါမည်။`;
+                    }
+                } else if (maintenanceRatio < 25) {
+                    statusBox.className = "mt-4 p-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 transition-all duration-300 shadow-sm";
+                    statusIcon.innerText = "⚠️";
+                    ratioElem.className = "text-base sm:text-lg font-bold text-brand-amber mt-0.5";
+
+                    if (currentLang === 'en') {
+                        statusTitle.innerText = "Caution: Approaching Margin Call Zone";
+                        statusDesc.innerText = `Portfolio maintenance ratio is at ${maintenanceRatio.toFixed(1)}%. It is close to the 20% threshold. Consider lowering position size or adding cash.`;
+                    } else if (currentLang === 'jp') {
+                        statusTitle.innerText = "【注意】追証警戒エリアに接近中";
+                        statusDesc.innerText = `維持率が${maintenanceRatio.toFixed(1)}%まで低下しています。20%ラインに近づいているため、建玉縮小または追加入金を検討してください。`;
+                    } else {
+                        statusTitle.innerText = "သတိပေးချက်: Margin Call Zone သို့ နီးကပ်နေသည်";
+                        statusDesc.innerText = `အာမခံငွေ ရာခိုင်နှုန်း ${maintenanceRatio.toFixed(1)}% ဖြစ်ပါသည်။ 20% နီးကပ်နေပါသဖြင့် ပမာဏ လျှော့ချခြင်း သို့မဟုတ် ငွေဖြည့်သွင်းပါ။`;
+                    }
+                } else {
+                    statusBox.className = "mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 transition-all duration-300 shadow-sm";
+                    statusIcon.innerText = "🛡";
+                    ratioElem.className = "text-base sm:text-lg font-bold text-brand-emerald mt-0.5";
+
+                    if (currentLang === 'en') {
+                        statusTitle.innerText = "Healthy Collateral Status";
+                        statusDesc.innerText = `The current portfolio collateral ratio (${maintenanceRatio.toFixed(1)}%) is comfortably above the required maintenance threshold of 20%.`;
+                    } else if (currentLang === 'jp') {
+                        statusTitle.innerText = "保証金状態： 正常";
+                        statusDesc.innerText = `現在の維持率（${maintenanceRatio.toFixed(1)}%）は20%の最低ラインを十分に上回っています。追加保証金は不要です。`;
+                    } else {
+                        statusTitle.innerText = "အာမခံငွေ အခြေအနေ ကောင်းမွန်ပါသည်";
+                        statusDesc.innerText = `လက်ရှိ အာမခံငွေ ရာခိုင်နှုန်း (${maintenanceRatio.toFixed(1)}%) သည် သတ်မှတ်ထားသော 20% ထက် လုံလောက်စွာ အထက်တွင် ရှိနေပါသည်။`;
+                    }
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            document.getElementById('priceSliderX').addEventListener('input', updateSimulator);
+            document.getElementById('priceSliderY').addEventListener('input', updateSimulator);
+            updateSimulator();
+        });
+    </script>
+</body>
+</html>
